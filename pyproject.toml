@@ -1,6 +1,6 @@
 [project]
 name = "callsmith"
-version = "0.6.1"
+version = "0.6.2"
 description = "Agent and CLI that manages the lifecycle of invocation models: FunctionGemma 270M checkpoints finetuned to call one specific CLI. Finetunes them, publishes to Hugging Face, resolves the right model for a target CLI, downloads it, and turns any text into the actual intended command."
 readme = "README.md"
 license = "Apache-2.0"

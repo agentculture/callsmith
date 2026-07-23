@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/). This project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] - 2026-07-23
+
+### Changed
+
+- **`CLAUDE.md` — backend map and its test pin.** Documented that
+  `doctor.py`'s `_PROMPT_FILE` is the single place the four backend →
+  prompt-file mappings live, and that
+  `test_doctor_recognizes_declared_backend` asserts `doctor --json` exits `0`
+  with no "unknown backend" message. Changing `culture.yaml`'s `backend`
+  without both a prompt file and a map entry now fails loudly instead of
+  silently shipping a mis-declared agent.
+- **`CLAUDE.md` — identity resolution is package-relative.** Documented that
+  `whoami.find_culture_yaml()` walks up from `__file__` rather than the CWD, so
+  `whoami` reports this agent even when run inside another repo, and recorded
+  the deliberate wheel-install degradation (`whoami` falls back to literal
+  defaults; `doctor` emits a single `source_checkout` info check and exits
+  `0`). New commands needing repo context must use `find_culture_yaml()`, not
+  `Path.cwd()`.
+- **`CLAUDE.md` — deploy is live, not aspirational.** `callsmith 0.6.1` is
+  published on PyPI, so Trusted Publishing and the `pypi` / `testpypi`
+  environments are already configured. Also documented what the `publish.yml`
+  path filter (`pyproject.toml` + `callsmith/**`) actually excludes: almost
+  nothing, because the every-PR version bump edits `pyproject.toml`. A
+  docs-only PR therefore *does* run the TestPyPI dry-run, and merging it to
+  `main` *does* publish that version — assume every merged PR ships a release.
+- **`CLAUDE.md` — corrected the template-drift count** from three mentions to
+  six, naming the `_OVERVIEW` entry in `explain/catalog.py` (user-facing via
+  `explain overview`) and the `overview.py` / `whoami.py` module docstrings
+  alongside the three already listed.
+- **`README.md` — split Quickstart into Install and Develop.** Install now
+  covers the real PyPI path (`uv tool install callsmith`, Python 3.12+);
+  Develop covers `uv sync`, the test suite, `explain`, `doctor`, and the
+  rubric gate, with a one-line summary of the five lint gates.
+
 ## [0.6.1] - 2026-07-20
 
 ### Added
