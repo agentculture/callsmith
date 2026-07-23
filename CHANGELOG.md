@@ -25,9 +25,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `Path.cwd()`.
 - **`CLAUDE.md` — deploy is live, not aspirational.** `callsmith 0.6.1` is
   published on PyPI, so Trusted Publishing and the `pypi` / `testpypi`
-  environments are already configured. Also noted that `publish.yml` is
-  path-filtered to `pyproject.toml` + `callsmith/**` while `version-check` is
-  not — a docs-only PR still needs its bump but never triggers a publish.
+  environments are already configured. Also documented what the `publish.yml`
+  path filter (`pyproject.toml` + `callsmith/**`) actually excludes: almost
+  nothing, because the every-PR version bump edits `pyproject.toml`. A
+  docs-only PR therefore *does* run the TestPyPI dry-run, and merging it to
+  `main` *does* publish that version — assume every merged PR ships a release.
 - **`CLAUDE.md` — corrected the template-drift count** from three mentions to
   six, naming the `_OVERVIEW` entry in `explain/catalog.py` (user-facing via
   `explain overview`) and the `overview.py` / `whoami.py` module docstrings

@@ -189,11 +189,15 @@ The end-to-end path, in the order the checks will fail on you:
   script.
 - **Deploy is automatic.** Pushing to `main` publishes to PyPI via Trusted
   Publishing; non-fork PRs do a TestPyPI dry-run at `<version>.dev<run_number>`.
-  Both jobs are path-filtered to `pyproject.toml` and `callsmith/**` — so a
-  docs-only PR still needs its version bump (`version-check` runs unfiltered)
-  but never triggers a publish. The pipeline is live, not aspirational:
-  `callsmith 0.6.1` is on PyPI, so the `pypi` / `testpypi` environments and the
-  Trusted Publisher are already configured.
+  Both jobs are path-filtered to `pyproject.toml` and `callsmith/**`, but that
+  filter excludes far less than it looks like it does: the every-PR version bump
+  edits `pyproject.toml`, so **a docs-only PR does run the TestPyPI dry-run, and
+  merging it to `main` does publish that version to PyPI**. The filter only
+  spares a commit that touches neither the package nor the version — which
+  `version-check` blocks anyway. Assume every merged PR ships a release. The
+  pipeline is live, not aspirational: `callsmith 0.6.1` is on PyPI, so the
+  `pypi` / `testpypi` environments and the Trusted Publisher are already
+  configured.
 - **The vendored `.claude/skills/` are cited verbatim** — never reformat or edit
   their scripts, and never `--fix` markdownlint over them (they are excluded in
   `.markdownlint-cli2.yaml` and `sonar-project.properties`). Re-sync from

@@ -33,9 +33,16 @@ Requires Python 3.12+; nothing else.
 
 ```bash
 uv tool install callsmith    # or: pipx install callsmith
-callsmith whoami             # identity from culture.yaml
+callsmith --version
+callsmith explain callsmith  # markdown docs for any noun/verb path
 callsmith learn --json       # self-teaching prompt, structured
 ```
+
+No `culture.yaml` ships inside the wheel, so an installed callsmith has no
+agent identity to report: `whoami` prints its literal fallbacks (`backend` and
+`model` are `unknown`) and `doctor` reports a single `source_checkout` info
+check and exits `0`. Both report real identity from a source checkout — see
+Develop below.
 
 ## Develop
 
