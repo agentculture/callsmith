@@ -1,28 +1,54 @@
 # callsmith
 
-Agent and CLI that manages the lifecycle of invocation models: FunctionGemma 270M checkpoints finetuned to call one specific CLI. Finetunes them, publishes to Hugging Face, resolves the right model for a target CLI, downloads it, and turns any text into the actual intended command.
+Agent and CLI that manages the lifecycle of **invocation models**: FunctionGemma
+270M checkpoints, each finetuned to call one specific CLI. Finetunes them,
+publishes to Hugging Face, resolves the right model for a target CLI, downloads
+it, and turns any text into the actual intended command.
 
-## What you get
+## Status
+
+**Scaffold.** callsmith was scaffolded from `culture-agent-template` and
+currently ships only the agent baseline — the agent-first CLI skeleton, the mesh
+identity, the vendored skill kit, and the CI/publish pipeline. The lifecycle
+above is the target, not yet the implementation: there is no finetuning code, no
+Hugging Face client, no model resolver, and no invocation path on disk today.
+
+What works right now is the introspection surface below.
+
+## What's here
 
 - **An agent-first CLI** cited from [teken](https://github.com/agentculture/teken)
-  (`afi-cli`) — the runtime package has no third-party dependencies.
-- **A mesh identity** — `culture.yaml` (`suffix` + `backend`) and the matching
-  resident prompt file (`AGENTS.colleague.md`, since this template runs
-  `backend: colleague`).
-- **The canonical guildmaster skill kit** (11 skills) under `.claude/skills/`,
-  vendored cite-don't-import. See [`docs/skill-sources.md`](docs/skill-sources.md).
-- **A build + deploy baseline** — pytest, lint, the agent-first rubric gate, and
-  PyPI Trusted Publishing wired into GitHub Actions.
+  (`afi-cli`) — the runtime package has **no third-party dependencies**.
+- **A mesh identity** — `culture.yaml` (`suffix: callsmith`, `backend:
+  colleague`) and the matching resident prompt file `AGENTS.colleague.md`.
+- **18 vendored skills** under `.claude/skills/`, cited (not imported) from
+  guildmaster, devague, colleague, and eidetic-cli. Provenance and the re-sync
+  procedure: [`docs/skill-sources.md`](docs/skill-sources.md).
+- **A build + deploy baseline** — pytest, five lint gates, the agent-first
+  rubric gate, SonarCloud, and PyPI Trusted Publishing wired into GitHub Actions.
 
-## Quickstart
+## Install
+
+Requires Python 3.12+; nothing else.
 
 ```bash
-uv sync
-uv run pytest -n auto                 # run the test suite
-uv run callsmith whoami  # identity from culture.yaml
-uv run callsmith learn   # self-teaching prompt (add --json)
-uv run teken cli doctor . --strict    # the agent-first rubric gate CI runs
+uv tool install callsmith    # or: pipx install callsmith
+callsmith whoami             # identity from culture.yaml
+callsmith learn --json       # self-teaching prompt, structured
 ```
+
+## Develop
+
+```bash
+uv sync                                 # .venv + dev deps
+uv run pytest -n auto                   # full suite (22 tests, ~1s)
+uv run callsmith explain callsmith      # docs for any noun/verb path
+uv run callsmith doctor                 # agent-identity invariants; exits 1 when unhealthy
+uv run teken cli doctor . --strict      # the agent-first rubric gate CI runs
+```
+
+Lint (CI runs all five): `black --check`, `isort --check-only`, `flake8`,
+`bandit -c pyproject.toml -r callsmith`, and `markdownlint-cli2`.
 
 ## CLI
 
@@ -39,20 +65,12 @@ Every command supports `--json`. Results go to stdout, errors/diagnostics to
 stderr (never mixed). Exit codes: `0` success, `1` user error, `2` environment
 error, `3+` reserved.
 
-## Make it your own
+## Contributing
 
-1. Rename the package `callsmith/` and the `callsmith`
-   CLI/dist name throughout `pyproject.toml`, the package, `tests/`,
-   `sonar-project.properties`, and this `README.md`. The name is hard-coded in
-   ~100 places, so list every occurrence first — see the `git grep` discovery
-   command in [`CLAUDE.md`](CLAUDE.md), the authoritative rename procedure.
-2. Edit `culture.yaml` with your `suffix` and `backend`.
-3. Rewrite `CLAUDE.md` for your agent and run `/init`.
-4. Re-vendor only the skills you need from guildmaster (see
-   [`docs/skill-sources.md`](docs/skill-sources.md)).
-
-See [`CLAUDE.md`](CLAUDE.md) for the full conventions (version-bump-every-PR,
-the `cicd` PR lane, deploy setup).
+Every PR bumps the version — even docs-only ones; the `version-check` CI job
+blocks merge otherwise. See [`CLAUDE.md`](CLAUDE.md) for the full conventions:
+the CLI's error/output contracts, how to add a noun group, the `cicd` PR lane,
+worktree layout, and deploy setup.
 
 ## License
 
